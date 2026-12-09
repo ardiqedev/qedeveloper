@@ -374,13 +374,20 @@
         product.DESKRIPSI ||
         "Belum ada deskripsi untuk produk ini.";
 
-      const thumbnail =
+      const thumbnailSource =
         product.thumbnailUrl ||
         product.thumbnail ||
         product.THUMBNAIL_URL ||
         "";
 
-      const youtubeUrl = product.youtubeUrl || product.YOUTUBE_URL || "";
+      const media = window.QEDEV_TOOLS;
+      const thumbnailVideoId = media?.getYouTubeVideoId(thumbnailSource);
+      const youtubeUrl = product.youtubeUrl || product.YOUTUBE_URL || (thumbnailVideoId ? thumbnailSource : "");
+      const youtubeVideoId = media?.getYouTubeVideoId(youtubeUrl) || thumbnailVideoId;
+      const youtubeThumbnail = media?.getYouTubeThumbnail(youtubeVideoId) || "";
+      const thumbnail = !thumbnailVideoId && this.isValidHttpUrl(thumbnailSource)
+        ? thumbnailSource
+        : youtubeThumbnail;
 
       const tiktokUrl = product.tiktokUrl || product.TIKTOK_URL || "";
 
@@ -433,7 +440,18 @@
           : descriptionPlain,
       );
 
-      const thumbnailHTML = this.isValidHttpUrl(thumbnail)
+      const hasThumbnail = this.isValidHttpUrl(thumbnail);
+      const thumbnailHTML = youtubeVideoId
+        ? `
+          <div class="product-detail-thumbnail product-detail-video">
+            <button class="product-detail-video-trigger" type="button" data-play-tutorial aria-controls="product-tutorial-player" aria-expanded="false">
+              ${hasThumbnail ? `<img src="${this.escapeAttribute(thumbnail)}" alt="" loading="lazy" decoding="async">` : ""}
+              <span class="product-detail-video-label"><span aria-hidden="true">▶</span> <span data-tutorial-label>Tonton Video Ini</span></span>
+            </button>
+          </div>
+          <div class="product-detail-video-player" id="product-tutorial-player" hidden></div>
+        `
+        : hasThumbnail
         ? `
           <div class="product-detail-thumbnail">
             <img
@@ -598,6 +616,42 @@
 
         </article>
       `;
+
+      const tutorialTrigger = this.elements.container.querySelector("[data-play-tutorial]");
+      const tutorialPoster = tutorialTrigger?.querySelector("img");
+      let posterBackup = thumbnail === youtubeThumbnail ? "" : youtubeThumbnail;
+      tutorialPoster?.addEventListener("error", () => {
+        if (posterBackup) {
+          tutorialPoster.src = posterBackup;
+          posterBackup = "";
+        } else {
+          tutorialPoster.hidden = true;
+        }
+      });
+
+      tutorialTrigger?.addEventListener("click", () => {
+        const playerContainer = this.elements.container.querySelector("#product-tutorial-player");
+        const label = tutorialTrigger.querySelector("[data-tutorial-label]");
+        if (!playerContainer.hidden) {
+          playerContainer.replaceChildren();
+          playerContainer.hidden = true;
+          tutorialTrigger.setAttribute("aria-expanded", "false");
+          label.textContent = "Tonton Video Ini";
+          return;
+        }
+
+        const player = document.createElement("iframe");
+        player.src = `https://www.youtube-nocookie.com/embed/${youtubeVideoId}?autoplay=1`;
+        player.title = `Video tutorial ${name}`;
+        player.allow = "autoplay; encrypted-media; picture-in-picture";
+        player.allowFullscreen = true;
+        player.referrerPolicy = "strict-origin-when-cross-origin";
+        playerContainer.append(player);
+        playerContainer.hidden = false;
+        tutorialTrigger.setAttribute("aria-expanded", "true");
+        label.textContent = "Tutup Video";
+        player.focus();
+      });
 
       this.elements.container.removeAttribute("aria-busy");
       console.log(

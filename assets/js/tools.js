@@ -20,6 +20,31 @@
     loaded: false,
     error: null,
 
+    getYouTubeVideoId(value) {
+      let url;
+      try {
+        url = new URL(String(value ?? "").trim());
+      } catch {
+        return "";
+      }
+      if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+
+      let videoId;
+      if (url.hostname === "youtu.be") {
+        videoId = url.pathname.match(/^\/([^/]+)\/?$/)?.[1];
+      } else if (["youtube.com", "www.youtube.com", "m.youtube.com", "www.youtube-nocookie.com"].includes(url.hostname)) {
+        videoId = url.pathname === "/watch"
+          ? url.searchParams.get("v")
+          : url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)\/?$/)?.[1];
+      }
+
+      return /^[A-Za-z0-9_-]{11}$/.test(videoId ?? "") ? videoId : "";
+    },
+
+    getYouTubeThumbnail(videoId) {
+      return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : "";
+    },
+
     /* =====================================
        NORMALIZE API PRODUCT
        Menyesuaikan respons API dengan UI lama

@@ -33,6 +33,10 @@ window.QEDEV_CONFIG = {
       label: "Cara Menggunakan",
       href: "#cara-menggunakan",
     },
+    {
+      label: "Pesan Aplikasi",
+      href: "/pesan-aplikasi/",
+    },
   ],
 
   categories: [

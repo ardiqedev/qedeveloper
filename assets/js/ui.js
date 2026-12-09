@@ -88,20 +88,28 @@
         .map((tag) => `<span class="tag">${this.escapeHTML(tag)}</span>`)
         .join("");
 
-      const thumbnail = String(tool.thumbnail || "").trim();
+      const imageUrl = String(tool.thumbnail || "").trim();
+      const media = window.QEDEV_TOOLS;
+      const thumbnailVideoId = media.getYouTubeVideoId(imageUrl);
+      const videoId = media.getYouTubeVideoId(tool.youtubeUrl || tool.tutorialUrl) || thumbnailVideoId;
+      const youtubeThumbnail = media.getYouTubeThumbnail(videoId);
+      const thumbnail = (thumbnailVideoId ? "" : imageUrl) || youtubeThumbnail;
+      const backup = thumbnail !== youtubeThumbnail ? youtubeThumbnail : "";
 
       const thumbnailContent = thumbnail
         ? `
           <img
             class="image-cover"
+            data-thumbnail-backup="${this.escapeHTML(backup)}"
             src="${this.escapeHTML(thumbnail)}"
             alt="${this.escapeHTML(tool.thumbnailAlt || tool.title)}"
             loading="lazy"
             decoding="async"
           >
         `
-        : `
-          <div class="thumb-fallback">
+        : "";
+      const thumbnailFallback = `
+          <div class="thumb-fallback"${thumbnail ? " hidden" : ""}>
             <span>${this.escapeHTML(this.getCategoryIcon(tool.category))}</span>
             <span class="thumbnail-label">${category}</span>
           </div>
@@ -120,6 +128,7 @@
             aria-label="Lihat detail ${title}"
           >
             ${thumbnailContent}
+            ${thumbnailFallback}
             ${featuredBadge}
           </a>
 
@@ -306,6 +315,20 @@
       container.innerHTML = tools
         .map((tool) => this.renderToolCard(tool))
         .join("");
+
+      for (const image of container.querySelectorAll("[data-thumbnail-backup]")) {
+        image.addEventListener("error", () => {
+          const backup = image.dataset.thumbnailBackup;
+          if (backup) {
+            image.dataset.thumbnailBackup = "";
+            image.src = backup;
+            return;
+          }
+
+          image.hidden = true;
+          image.nextElementSibling.hidden = false;
+        });
+      }
     },
 
     /* =====================================

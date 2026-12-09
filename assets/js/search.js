@@ -32,7 +32,10 @@
       }
 
       this.bindEvents();
+      return this.loadCatalog();
+    },
 
+    async loadCatalog() {
       if (window.QEDEV_UI) {
         window.QEDEV_UI.renderLoading(
           this.elements.toolsContainer,
@@ -73,7 +76,7 @@
 
         this.elements.toolsContainer
           .querySelector("[data-retry-catalog]")
-          ?.addEventListener("click", () => this.init());
+          ?.addEventListener("click", () => this.loadCatalog());
       }
     },
 
