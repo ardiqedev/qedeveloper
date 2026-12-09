@@ -60,6 +60,7 @@ jobs:
 
             const urls = [
               "https://qedstack.com/",
+              "https://qedstack.com/pesan-aplikasi/",
               ...productIds.map(id => {
                 const detailUrl = new URL(
                   "https://qedstack.com/pages/detail.html"
