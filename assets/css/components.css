@@ -381,6 +381,63 @@
   object-fit: contain;
 }
 
+.floating-whatsapp {
+  position: fixed;
+  z-index: 90;
+  inset-inline-end: calc(14px + env(safe-area-inset-right, 0px));
+  inset-block-end: calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  max-width: calc(100% - 28px);
+  padding: 7px 13px 7px 8px;
+  border: 1px solid #16804c;
+  border-radius: 999px;
+  background: #11673f;
+  color: var(--white);
+  box-shadow: 0 2px 6px #10352329, 0 8px 24px #1035233d;
+  line-height: 1.3;
+}
+
+.floating-whatsapp:hover {
+  border-color: #137144;
+  background: #0d5836;
+  color: var(--white);
+  box-shadow: 0 3px 8px #10352332, 0 10px 26px #10352345;
+}
+
+.floating-whatsapp svg {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  flex: none;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #ffffff24;
+  color: var(--white);
+}
+
+.floating-whatsapp strong,
+.floating-whatsapp small {
+  display: block;
+}
+
+.floating-whatsapp strong {
+  font-size: .82rem;
+  font-weight: 750;
+}
+
+.floating-whatsapp small {
+  font-size: .74rem;
+  color: #e5faee;
+}
+
+.floating-whatsapp:focus-visible {
+  outline: 2px solid #08753d;
+  outline-offset: 3px;
+}
+
 /* ==========================================
    11. AKSESIBILITAS
 ========================================== */

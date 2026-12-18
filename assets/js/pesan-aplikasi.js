@@ -20,7 +20,7 @@ const consultationReference = document.getElementById("consultation-reference");
 const consultationProjectName = consultationReference.querySelector("strong");
 const consultationPurpose = consultationForm.elements.namedItem("purpose");
 const consultationAdaptation = consultationForm.elements.namedItem("adaptation");
-const floatingConsultation = document.querySelector(".order-floating-consultation");
+const floatingConsultation = document.querySelector(".floating-whatsapp");
 const consultationFields = [
   ["name", "Nama"],
   ["organization", "Usaha / Instansi"],

@@ -149,6 +149,26 @@
   margin-top: 24px;
 }
 
+.order-page .order-hero .order-hero-catalog {
+  max-width: 40ch;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff38;
+  font-size: .86rem;
+}
+
+.order-page .order-hero-catalog a {
+  display: inline-block;
+  color: #baddff;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.order-page .order-hero-catalog a:hover {
+  color: var(--white);
+}
+
 .order-page .order-dark .button {
   gap: 8px;
 }
@@ -537,6 +557,64 @@
   line-height: 1.5;
 }
 
+.order-page .order-catalog {
+  background: var(--white);
+}
+
+.order-page .order-catalog-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.order-page .order-catalog-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--navy);
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.order-page .order-catalog-card:hover {
+  border-color: var(--blue);
+  color: var(--blue-dark);
+}
+
+.order-page .order-catalog-card img {
+  width: min(36%, 144px);
+  aspect-ratio: 16 / 9;
+  flex: none;
+  border-radius: 6px;
+  background: #e4eefc;
+  object-fit: cover;
+}
+
+.order-page .order-catalog-link {
+  display: table;
+  margin: 18px auto 0;
+  color: var(--blue-dark);
+  font-weight: 750;
+}
+
+@media (min-width: 760px) {
+  .order-page .order-catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .order-page .order-catalog-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .order-page .order-catalog-card img {
+    width: 100%;
+  }
+}
+
 .order-page .order-timeline {
   position: relative;
   display: grid;
@@ -723,30 +801,6 @@
   .order-page .order-consultation-wide {
     grid-column: 1 / -1;
   }
-}
-
-.order-page .order-floating-consultation {
-  position: fixed;
-  z-index: 90;
-  inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
-  inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px));
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 46px;
-  padding: 8px 14px;
-  border: 1px solid #ffffff7a;
-  border-radius: 999px;
-  background: var(--blue);
-  color: var(--white);
-  box-shadow: 0 6px 22px #102a5659;
-  font-size: .88rem;
-  font-weight: 750;
-}
-
-.order-page .order-floating-consultation:hover {
-  background: var(--blue-dark);
-  color: var(--white);
 }
 
 .order-page .order-footer {
