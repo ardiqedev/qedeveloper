@@ -1508,7 +1508,10 @@
 
           ${accessConfig.voucherEnabled ? `
             <details class="source-access-voucher">
-              <summary>Punya voucher dari live?</summary>
+              <summary>
+                <span>Punya voucher dari live?</span>
+                <span class="source-access-voucher-badge">Gratis</span>
+              </summary>
               <form id="source-access-voucher-form" class="source-access-code-form">
                 <label for="source-access-voucher-code">Kode voucher</label>
                 <input type="text" id="source-access-voucher-code" placeholder="Masukkan kode voucher" autocomplete="off" required>

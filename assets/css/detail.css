@@ -250,14 +250,55 @@
   font-size: 12px;
 }
 
+.source-access-voucher {
+  border: 1px solid #b9e3cc;
+  border-radius: 9px;
+  background: #f1faf5;
+}
+
 .source-access-voucher summary {
-  color: #12396b;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 12px;
+  list-style: none;
+  color: #125035;
   cursor: pointer;
   font-weight: 700;
 }
 
+.source-access-voucher summary::-webkit-details-marker {
+  display: none;
+}
+
+.source-access-voucher summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline-start: auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.source-access-voucher[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.source-access-voucher-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #d3efdf;
+  color: #125035;
+  font-size: 11px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+
 .source-access-voucher form {
-  margin-top: 10px;
+  padding: 0 12px 12px;
 }
 
 @media (max-width: 650px) {
