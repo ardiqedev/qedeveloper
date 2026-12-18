@@ -10,7 +10,7 @@
     // Ganti dengan URL Web App Apps Script yang berakhiran /exec.
 
     baseUrl:
-      "https://script.google.com/macros/s/AKfycbzGnIyT4NSA2Mg8E5JkhbhRVCdEcOhlAeJuRJDZMcrIwc1dcUuz9lA3AojvHWByxbjdrw/exec",
+      "https://script.google.com/macros/s/AKfycbwEq5sbHMS5CStwhbHBK6R8kYKEbOADB6-903y6iqqrTRyQZUcjAGxMlBtTYZKQJmr23Q/exec",
 
     timeout: 30000,
 
@@ -220,6 +220,14 @@
      * Aktivasi akses source code menggunakan kode donasi.
      */
     activateAccess(productId, code) {
+      return this.requestAccessToken("activate-access", productId, code);
+    },
+
+    redeemVoucher(productId, code) {
+      return this.requestAccessToken("redeem-voucher", productId, code);
+    },
+
+    requestAccessToken(action, productId, code) {
       const id = String(productId || "").trim();
       const activationCode = String(code || "").trim();
 
@@ -230,7 +238,7 @@
       }
 
       return this.post({
-        action: "activate-access",
+        action,
         productId: id,
         code: activationCode,
       }).then((data) => {

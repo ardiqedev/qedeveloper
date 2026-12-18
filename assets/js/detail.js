@@ -755,6 +755,7 @@
         accessType: accessType,
         donationAmount: donationAmount,
         validityDays: validityDays,
+        voucherEnabled: product.voucherEnabled === true,
       });
       this.loadAffiliateProducts(product.id || product.ID_PRODUK || "");
     },
@@ -1476,7 +1477,7 @@
             <span>atau</span>
           </div>
 
-          <form id="source-access-code-form">
+          <form id="source-access-code-form" class="source-access-code-form">
 
             <label for="source-access-code">
               Sudah memiliki kode aktivasi?
@@ -1505,6 +1506,18 @@
 
           </form>
 
+          ${accessConfig.voucherEnabled ? `
+            <details class="source-access-voucher">
+              <summary>Punya voucher dari live?</summary>
+              <form id="source-access-voucher-form" class="source-access-code-form">
+                <label for="source-access-voucher-code">Kode voucher</label>
+                <input type="text" id="source-access-voucher-code" placeholder="Masukkan kode voucher" autocomplete="off" required>
+                <button type="submit" class="source-access-secondary">Klaim Akses Gratis</button>
+                <p role="status"></p>
+              </form>
+            </details>
+          ` : ""}
+
         </div>
       </div>
     </div>
@@ -1517,52 +1530,50 @@
           this.openAccessRequestModal(accessConfig);
         });
 
-      // Aktivasi kode langsung dari card.
-      const form = document.querySelector("#source-access-code-form");
-      const input = document.querySelector("#source-access-code");
-      const button = document.querySelector("#source-access-activate");
-      const status = document.querySelector("#source-access-code-status");
+      const forms = message.querySelectorAll(".source-access-code-form");
+      const submitButtons = [...forms].map((form) => form.querySelector("button"));
 
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+      for (const form of forms) {
+        const isVoucher = form.id === "source-access-voucher-form";
+        const input = form.querySelector("input");
+        const status = form.querySelector('[role="status"]');
 
-        const code = input.value.trim();
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (submitButtons.some((button) => button.disabled)) return;
 
-        if (!code) {
-          status.textContent = "Kode aktivasi wajib diisi.";
-          return;
-        }
-
-        button.disabled = true;
-        button.textContent = "Memproses...";
-        status.textContent = "Memeriksa kode aktivasi...";
-
-        try {
-          const productId = this.getProductId();
-
-          const activation = await window.QEDEV_API.activateAccess(
-            productId,
-            code,
-          );
-
-          if (activation && activation.expiredAt) {
-            localStorage.setItem(
-              "qedev_access_meta_" + productId,
-              JSON.stringify({
-                expiredAt: activation.expiredAt,
-              }),
-            );
+          const code = input.value.trim();
+          const codeLabel = isVoucher ? "voucher" : "aktivasi";
+          if (!code) {
+            status.textContent = `Kode ${codeLabel} wajib diisi.`;
+            return;
           }
 
-          await this.initSourcePreview(this.currentSourceCodeUrl, accessConfig);
-        } catch (error) {
-          status.textContent =
-            error.message || "Aktivasi gagal. Silakan coba kembali.";
+          submitButtons.forEach((button) => { button.disabled = true; });
+          status.textContent = `Memeriksa kode ${codeLabel}...`;
 
-          button.disabled = false;
-          button.textContent = "✓ Aktifkan Akses";
-        }
-      });
+          try {
+            const productId = this.getProductId();
+            const api = window.QEDEV_API;
+            const access = isVoucher
+              ? await api.redeemVoucher(productId, code)
+              : await api.activateAccess(productId, code);
+
+            const metaKey = "qedev_access_meta_" + productId;
+            if (access.expiredAt) {
+              localStorage.setItem(metaKey, JSON.stringify({ expiredAt: access.expiredAt }));
+            } else {
+              localStorage.removeItem(metaKey);
+            }
+
+            await this.initSourcePreview(this.currentSourceCodeUrl, accessConfig);
+          } catch (error) {
+            status.textContent = error.message || "Akses gagal diproses. Silakan coba kembali.";
+          } finally {
+            submitButtons.forEach((button) => { button.disabled = false; });
+          }
+        });
+      }
     },
 
     openAccessRequestModal(accessConfig = {}) {

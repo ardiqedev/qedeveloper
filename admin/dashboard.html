@@ -712,6 +712,51 @@
         opacity: 0.6;
         cursor: not-allowed;
       }
+      .voucher-panel {
+        margin-top: 24px;
+      }
+
+      .voucher-form {
+        display: grid;
+        gap: 12px;
+        padding: 20px;
+      }
+
+      .voucher-form label {
+        display: grid;
+        gap: 6px;
+        font-weight: 600;
+      }
+
+      .voucher-form :is(input, select) {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 10px;
+        border: 1px solid #d5deed;
+        border-radius: 8px;
+        background: white;
+        font: inherit;
+      }
+
+      .voucher-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .voucher-actions button {
+        min-height: 42px;
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .voucher-actions button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
     </style>
   </head>
 
@@ -806,6 +851,28 @@
         <div class="request-list" id="request-list">
           <div class="empty-state">Memuat data permintaan akses...</div>
         </div>
+      </section>
+      <section class="panel voucher-panel" aria-labelledby="voucher-title">
+        <div class="panel-header">
+          <h2 id="voucher-title">Voucher Live</h2>
+          <p>Buat kode akses gratis untuk penonton live, tanpa batas jumlah klaim.</p>
+        </div>
+        <form class="voucher-form" id="admin-voucher-form">
+          <label>Produk
+            <select id="admin-voucher-product" required disabled>
+              <option value="">Pilih produk</option>
+            </select>
+          </label>
+          <label>Kode voucher
+            <input id="admin-voucher-code" required disabled minlength="6" maxlength="64" pattern="[A-Za-z0-9_\-]{6,64}" autocomplete="off" placeholder="Contoh: LIVEABSENSI">
+          </label>
+          <p id="admin-voucher-current" hidden></p>
+          <div class="voucher-actions">
+            <button class="btn-primary" type="submit" id="admin-voucher-save" disabled>Buat Voucher</button>
+            <button class="btn-secondary" type="button" id="admin-voucher-disable" hidden>Nonaktifkan Voucher</button>
+          </div>
+          <p id="admin-voucher-status" role="status">Memuat produk…</p>
+        </form>
       </section>
     </main>
 

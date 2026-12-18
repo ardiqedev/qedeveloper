@@ -201,19 +201,19 @@
   background: #d5deed;
 }
 
-#source-access-code-form {
+.source-access-code-form {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-#source-access-code-form label {
+.source-access-code-form label {
   color: #12396b;
   font-size: 14px;
   font-weight: 700;
 }
 
-#source-access-code {
+.source-access-code-form input {
   width: 100%;
   min-height: 43px;
   padding: 10px 13px;
@@ -223,7 +223,7 @@
   font: inherit;
 }
 
-#source-access-code:focus {
+.source-access-code-form input:focus {
   outline: none;
   border-color: #12396b;
   box-shadow: 0 0 0 3px rgba(18, 57, 107, 0.1);
@@ -244,10 +244,20 @@
   cursor: wait;
 }
 
-#source-access-code-status {
+.source-access-code-form [role="status"] {
   margin: 0;
   color: #b45309;
   font-size: 12px;
+}
+
+.source-access-voucher summary {
+  color: #12396b;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.source-access-voucher form {
+  margin-top: 10px;
 }
 
 @media (max-width: 650px) {

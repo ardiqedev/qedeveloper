@@ -40,6 +40,79 @@
 
     bindEvents();
     loadDashboard();
+    initVouchers();
+  }
+
+  async function initVouchers() {
+    const form = $("#admin-voucher-form");
+    const product = $("#admin-voucher-product");
+    const code = $("#admin-voucher-code");
+    const current = $("#admin-voucher-current");
+    const save = $("#admin-voucher-save");
+    const disable = $("#admin-voucher-disable");
+    const status = $("#admin-voucher-status");
+    const products = new Map();
+    let busy = false;
+
+    function renderSelection() {
+      const activeCode = products.get(product.value)?.code || "";
+      current.hidden = !activeCode;
+      current.textContent = activeCode ? "Kode aktif: " + activeCode : "";
+      product.disabled = busy || !products.size;
+      code.disabled = save.disabled = busy || !product.value || Boolean(activeCode);
+      disable.hidden = !activeCode;
+      disable.disabled = busy;
+    }
+
+    async function updateVoucher(action, voucherCode) {
+      if (busy) return;
+      const selected = products.get(product.value);
+      if (!selected) return;
+      busy = true;
+      renderSelection();
+      status.textContent = "Memproses voucher…";
+      try {
+        const result = await apiPost(action, { productId: selected.id, code: voucherCode });
+        selected.code = result.code;
+        code.value = "";
+        status.textContent = result.code ? "Voucher siap dibagikan." : "Voucher dinonaktifkan.";
+      } catch (error) {
+        status.textContent = error.message || "Voucher gagal diproses.";
+      } finally {
+        busy = false;
+        renderSelection();
+      }
+    }
+
+    product.addEventListener("change", () => {
+      code.value = "";
+      status.textContent = "";
+      renderSelection();
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      updateVoucher("admin-create-voucher", code.value.trim());
+    });
+    disable.addEventListener("click", () => {
+      const activeCode = products.get(product.value)?.code;
+      if (activeCode && confirm("Nonaktifkan voucher " + activeCode + "?")) {
+        updateVoucher("admin-disable-voucher", activeCode);
+      }
+    });
+
+    try {
+      const result = await apiPost("admin-get-vouchers");
+      for (const item of result.products) {
+        products.set(item.id, item);
+        product.add(new Option(item.name + " · " + item.id, item.id));
+      }
+      status.textContent = products.size ? "" : "Belum ada produk donasi yang bisa diberi voucher.";
+    } catch (error) {
+      status.textContent = error.code === "INVALID_ACTION"
+        ? "Voucher Live belum tersedia di versi Apps Script yang aktif."
+        : error.message || "Daftar produk voucher gagal dimuat.";
+    }
+    renderSelection();
   }
 
   /* =========================================
